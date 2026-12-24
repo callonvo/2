@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>育马记</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0d1015;color:#e9edf2;font-family:-apple-system,system-ui,sans-serif;font-size:14px;padding-bottom:68px}
+#top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#151922;border-bottom:1px solid #222a36;position:sticky;top:0;z-index:20;font-size:12px;color:#93a0b3}
+#top b{color:#ffd166}
+#view{padding:12px;min-height:calc(100vh - 118px)}
+#tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#151922;border-top:1px solid #222a36;z-index:20}
+#tabs button{flex:1;padding:9px 0 10px;background:none;border:0;color:#7d899a;font-size:11px;line-height:1.3}
+#tabs button i{display:block;font-style:normal;font-size:17px;margin-bottom:2px}
+#tabs button.on{color:#5ee08a;font-weight:700}
+.card{background:#171c26;border:1px solid #252d3b;border-radius:13px;padding:11px;margin-bottom:9px}
+.horse{display:flex;align-items:center;gap:10px;padding:10px;background:#171c26;border-radius:12px;margin-bottom:8px;border:1px solid #252d3b;cursor:pointer}
+.orb{width:38px;height:38px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 -4px 8px rgba(0,0,0,.25)}
+.hinfo{flex:1;min-width:0}
+.hname{font-size:14px;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.hsub{font-size:11px;color:#8a97aa;margin-top:2px}
+.bar{height:5px;background:#252d3b;border-radius:3px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;transition:width .2s}
+.bar.blood i{background:linear-gradient(90deg,#ff7b54,#ffd166)}
+.btn{display:block;width:100%;padding:12px;border:0;border-radius:11px;background:#22a05a;color:#fff;font-size:15px;font-weight:700;margin-top:8px}
+.btn.sec{background:#252d3b;color:#c9d3e0}
+.btn.gold{background:linear-gradient(90deg,#d99a1c,#f4c542);color:#201600}
+.btn.mini{padding:6px 10px;font-size:12px;width:auto;display:inline-block;margin:0 4px 0 0;border-radius:8px}
+.btn:disabled{opacity:.35}
+.row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;border-bottom:1px solid #1d2430}
+.row:last-child{border-bottom:0}
+.row b{color:#78e6a0}
+.tag{display:inline-block;padding:1px 6px;border-radius:5px;font-size:10px;font-weight:600;vertical-align:middle}
+.tag.ready{background:#1d4d33;color:#6ff0a0}
+.tag.young{background:#3c3320;color:#ffd166}
+.tag.cool{background:#3a2424;color:#ff9d9d}
+.tag.buy{background:#1d3d5c;color:#7ec8ff}
+#toast{position:fixed;top:52px;left:50%;transform:translateX(-50%) translateY(-12px);background:#1c2533;color:#fff;padding:9px 15px;border-radius:9px;font-size:13px;opacity:0;transition:.18s;pointer-events:none;z-index:99;max-width:88%;text-align:center;border:1px solid #3a4a60}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:#171c26;border:1px solid #2c3647;border-radius:15px;padding:16px;width:100%;max-width:350px;max-height:78vh;overflow-y:auto}
+.race-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 11px;background:#171c26;border:1px solid #252d3b;border-radius:11px;margin-bottom:7px}
+.race-item.dis{opacity:.38}
+.race-main{flex:1}
+.race-main b{display:block;font-size:13px;color:#eef3f8}
+.race-main span{font-size:11px;color:#8592a6}
+.race-go{padding:7px 12px;border:0;border-radius:8px;background:#264e7a;color:#bfe0ff;font-size:12px;font-weight:700}
+.logbox{background:#11151c;border:1px solid #222a36;border-radius:11px;padding:8px 10px;height:155px;overflow-y:auto;font-size:11.5px;line-height:1.55;color:#9aa8ba;margin-top:8px}
+.logbox .win{color:#6ff0a0}
+.logbox .break{color:#ffd166;font-weight:700}
+.logbox .big{color:#ff9f6b;font-weight:700}
+.logbox .bad{color:#ff9d9d}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{padding:5px 10px;border-radius:16px;background:#202735;color:#94a3b8;font-size:11px;border:0}
+.chip.on{background:#22543d;color:#7ef0a5;font-weight:700}
+.dexitem{display:flex;align-items:center;gap:8px;padding:8px 9px;background:#171c26;border-radius:8px;margin-bottom:5px;font-size:12px}
+.dexitem.locked{opacity:.35}
+.pager{display:flex;justify-content:center;gap:12px;margin-top:12px;align-items:center}
+.pager button{padding:8px 16px;border-radius:8px;border:0;background:#252d3b;color:#ccc}
+.pager button:disabled{opacity:.3}
+.market-row{display:flex;align-items:center;gap:8px;padding:9px;background:#171c26;border-radius:10px;margin-bottom:7px}
+.market-info{flex:1;min-width:0}
+.price{color:#ffd166;font-weight:700;font-size:12px}
+.section-title{font-size:13px;font-weight:700;color:#a9b8cc;margin:13px 0 7px}
+.stat-line{font-size:11px;color:#8794a8;margin-top:3px}
+</style>
+</head>
+<body>
+<div id="top">
+  <span>💰 <b id="tCoin">0</b></span>
+  <span>🐴 <b id="tHorse">0</b> 匹</span>
+  <span>📖 <b id="tDex">0</b>/525</span>
+</div>
+<div id="view"></div>
+<div id="tabs">
+  <button data-v="stable" class="on"><i>🐴</i>马厩</button>
+  <button data-v="race"><i>🏇</i>比赛</button>
+  <button data-v="breed"><i>🧬</i>配种</button>
+  <button data-v="market"><i>💰</i>市场</button>
+  <button data-v="dex"><i>📖</i>图鉴</button>
+</div>
+<div id="toast"></div>
+
+<script>
+const COLORS=[
+ ['栗色','#8B4513'],['黑','#24262e'],['白','#e8e8e8'],['灰','#8d99a6'],
+ ['青','#5f95a8'],['枣红','#9e2a2b'],['金黄','#d9a521'],['奶油','#f0dfb8'],
+ ['花斑','#c9a27a'],['银','#b9c2cc'],['深棕','#57331b'],['红棕','#b7410e'],
+ ['沙','#c2b280'],['蓝灰','#64748b'],['紫黑','#3b2f52']
+];
+const BODIES=['微型','小型','中型','大型','巨型'];
+const TIERS=['混血','半血','三血','高血','近纯','纯血','名血'];
+const TALENTS=[
+ {n:'早熟',r:0,d:'经验获取+25%'},{n:'耐操',r:0,d:'比赛发挥更稳'},
+ {n:'亲和',r:1,d:'训练经验+50%'},{n:'稳健',r:1,d:'比赛波动减半'},
+ {n:'爆发',r:2,d:'短途赛+12%'},{n:'长距离',r:2,d:'长途赛+12%'},{n:'坡道王',r:2,d:'力量赛+12%'},
+ {n:'泥地王',r:3,d:'综合/泥地+14%'},{n:'幸运',r:3,d:'变异率+60%，易破110'},
+ {n:'天选',r:4,d:'全赛+10%，极易突破上限'}
+];
+const RC=['#8a94a6','#63b3ed','#68d391','#f6ad55','#f687b3'];
+const RACES=[
+ {n:'1级·新手草地',type:'spd',ai:[8,22],exp:26,need:0,prog:[0,0,0,0,0,0]},
+ {n:'2级·短途冲刺',type:'spd',ai:[18,34],exp:29,need:12,prog:[0,0,0,0,0,0]},
+ {n:'3级·耐力长跑',type:'sta',ai:[26,46],exp:33,need:22,prog:[0,0,0,0,0,0]},
+ {n:'4级·坡道挑战',type:'pow',ai:[36,58],exp:37,need:30,prog:[0,0,0,0,0,0]},
+ {n:'5级·综合赛场',type:'mix',ai:[46,72],exp:41,need:40,prog:[0,0,0,0,0,0]},
+ {n:'6级·泥地竞速',type:'spd',ai:[56,86],exp:45,need:50,prog:[7,5,3,2,1,0]},
+ {n:'7级·山地耐力',type:'sta',ai:[68,100],exp:50,need:62,prog:[12,9,6,4,2,1]},
+ {n:'8级·终极联赛',type:'mix',ai:[82,120],exp:56,need:74,prog:[24,18,12,8,5,3]}
+];
+const ADULT_EXP=80, BREED_COST=45, MAX_OFFLINE=8*3600*1000;
+const TRAIN_RATE=(ADULT_EXP*0.5)/MAX_OFFLINE;
+const KEY='horse_breed_v2';
+const DEX_TOTAL=15*5*7, DEX_PER=42;
+let S=null, view='stable', dexPage=0, dexFilter='all', dexTier=-1;
+let autoRunning=false, modalOpen=false;
+let raceSel=[];
+let tq=[], tb=false;
+
+/* ---------- 工具 ---------- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function bloodTier(b){return Math.min(6,Math.max(0,Math.floor(b/15)));}
+function fmtBlood(b){return Number.isInteger(b)?String(b):b.toFixed(1);}
+function tierText(b){return TIERS[bloodTier(b)];}
+function statFor(h,type){return type==='spd'?h.spd:type==='sta'?h.sta:type==='pow'?h.pow:Math.round((h.spd+h.sta+h.pow)/3);}
+function typeName(t){return t==='spd'?'速度':t==='sta'?'耐力':t==='pow'?'力量':'综合';}
+function toast(m){tq.push(m);if(!tb)nxToast();}
+function nxToast(){
+  if(!tq.length){tb=false;return;}
+  tb=true;const el=document.getElementById('toast');
+  el.textContent=tq.shift();el.classList.add('show');
+  setTimeout(()=>{el.classList.remove('show');setTimeout(nxToast,220);},1350);
+}
+
+/* ---------- 马匹生成 ---------- */
+function autoName(){
+  const a=['风','云','雷','霜','火','星','月','影','金','银','雪','雨','光','电','雾','赤','苍','玉'];
+  const b=['蹄','影','驰','跃','鸣','嘶','魂','牙','鬃','翼','骓','骏','驹','骊'];
+  return a[Math.floor(Math.random()*a.length)]+b[Math.floor(Math.random()*b.length)];
+}
+function calcStats(blood,body){
+  const base=blood*0.8;
+  const bm=[0.94,0.97,1.0,1.05,1.12][body];
+  const r=()=>0.88+Math.random()*0.24;
+  return {
+    spd:Math.round(base*r()*(body<=1?1.08:1)),
+    sta:Math.round(base*r()*(body>=3?1.08:1)),
+    pow:Math.round(base*r()*bm)
+  };
+}
+function makeHorse(o){
+  const blood=Math.round(o.blood*10)/10;
+  const st=o.stats||calcStats(blood,o.body);
+  return {
+    id:o.id||('h'+Math.random().toString(36).slice(2,8)),
+    name:o.name||autoName(),
+    color:o.color, body:o.body, blood,
+    spd:st.spd, sta:st.sta, pow:st.pow,
+    talent:o.talent==null?-1:o.talent,
+    exp:o.exp||0, adult:!!o.adult,
+    bloodProg:o.bloodProg||0, breakCount:o.breakCount||0,
+    investOffer:o.investOffer||0,
+    lastTick:Date.now()
+  };
+}
+function horseValue(h){
+  let base=h.blood*5+(h.spd+h.sta+h.pow)*1.6;
+  if(h.adult)base*=1.15;
+  if(h.talent>=0){
+    const mult=[1.05,1.12,1.25,1.6,2.6][TALENTS[h.talent].r];
+    base*=mult;
+  }
+  base+=(h.breakCount||0)*60;
+  if(h.body===4||h.body===0)base*=1.08;
+  base*=1+(h.color%4)*0.02;
+  return Math.max(50,Math.round(base));
+}
+function genMarketHorse(minB,maxB){
+  const blood=Math.round((minB+Math.random()*(maxB-minB))*10)/10;
+  const color=Math.floor(Math.random()*15);
+  const body=Math.floor(Math.random()*5);
+  let talent=-1;
+  const r=Math.random();
+  if(r<0.36)talent=-1;
+  else if(r<0.64)talent=Math.floor(Math.random()*2);
+  else if(r<0.84)talent=2+Math.floor(Math.random()*2);
+  else if(r<0.94)talent=4+Math.floor(Math.random()*3);
+  else if(r<0.99)talent=7+Math.floor(Math.random()*2);
+  else talent=9;
+  const h=makeHorse({color,body,blood,talent,adult:true,exp:ADULT_EXP});
+  h.id='m'+Math.random().toString(36).slice(2,8);
+  h.price=Math.round(horseValue(h)*1.15/10)*10;
+  return h;
+}
+function genMarket(){
+  const list=[genMarketHorse(55,68)];
+  for(let i=0;i<3;i++)list.push(genMarketHorse(60,98));
+  return list;
+}
+
+/* ---------- 存档 ---------- */
+function newGame(){
+  const h1=makeHorse({color:0,body:2,blood:25,name:'栗子'});
+  const h2=makeHorse({color:1,body:2,blood:30,name:'黑风'});
+  S={v:2,coins:800,horses:[h1,h2],dex:{},ach:{},market:genMarket(),raceLog:[],activeHorseId:h1.id};
+  unlockDex(h1,true);unlockDex(h2,true);
+  save();
+}
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw);}catch(e){}
+  if(!S||S.v!==2||!S.horses){
+    // 兼容旧版 v1
+    try{
+      const old=JSON.parse(localStorage.getItem('horse_breed_v1')||'null');
+      if(old&&old.horses&&old.horses.length){
+        S={v:2,coins:800,horses:old.horses.map(x=>({
+          ...makeHorse({color:x.color,body:x.body,blood:x.blood,talent:x.talent,name:x.name,stats:{spd:x.spd,sta:x.sta,pow:x.pow}}),
+          id:x.id||('h'+Math.random().toString(36).slice(2,8)),
+          exp:x.exp||0,adult:!!x.adult
+        })),dex:old.dex||{},ach:old.ach||{},market:genMarket(),raceLog:[],activeHorseId:(old.horses[0]&&old.horses[0].id)||null};
+        save();return;
+      }
+    }catch(e){}
+    newGame();
+  }
+  if(!S.market||!S.market.length)S.market=genMarket();
+  if(!S.raceLog)S.raceLog=[];
+  if(!S.activeHorseId||!S.horses.some(h=>h.id===S.activeHorseId))S.activeHorseId=S.horses[0]?.id||null;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- 离线训练 ---------- */
+function settleTraining(){
+  const now=Date.now();let changed=false;
+  S.horses.forEach(h=>{
+    if(!h.lastTick)h.lastTick=now;
+    const dt=Math.min(now-h.lastTick,MAX_OFFLINE);
+    if(dt>30000){
+      if(h.exp<ADULT_EXP){
+        let gain=dt*TRAIN_RATE;
+        if(h.talent===2)gain*=1.5;
+        h.exp=Math.min(ADULT_EXP,h.exp+gain);
+        if(h.exp>=ADULT_EXP)h.adult=true;
+      }
+      h.lastTick=now;changed=true;
+    }
+  });
+  if(changed)save();
+}
+
+/* ---------- 图鉴 / 成就 ---------- */
+function unlockDex(h,silent){
+  const uid=`${h.color}-${h.body}-${bloodTier(h.blood)}`;
+  let isNew=false;
+  if(!S.dex[uid]){
+    S.dex[uid]={name:h.name,blood:h.blood,time:Date.now()};
+    isNew=true;
+    if(!silent)toast(`🎉 新图鉴：${COLORS[h.color][0]}·${BODIES[h.body]}·${tierText(h.blood)}`);
+  }
+  const ach=(k,msg,s)=>{
+    if(!S.ach[k]){S.ach[k]=1;if(!s)toast(msg);}
+  };
+  if(h.blood>=100)ach('b100','🏆 首次突破 100 血脉！');
+  if(h.blood>=105)ach('b105','🏆 首次突破 105 血脉！');
+  if(h.blood>=110)ach('b110','👑 达到 110 血脉极限！');
+  if(h.talent===8)ach('leg','🎉 首次出现传说天赋：幸运');
+  if(h.talent===9)ach('god','👑 首次出现半神天赋：天选');
+  return isNew;
+}
+
+/* ---------- 属性/血脉突破 ---------- */
+function addProgress(h,gain,silent){
+  const msgs=[];
+  if(gain<=0)return msgs;
+  h.bloodProg=(h.bloodProg||0)+gain;
+  let guard=0;
+  while(guard++<5){
+    const need=100+(h.breakCount||0)*30;
+    if(h.bloodProg<need)break;
+    h.bloodProg-=need;
+    h.breakCount=(h.breakCount||0)+1;
+    const old=h.blood;
+    if(h.blood<100){
+      h.blood=Math.min(100,h.blood+2+Math.random()*3);
+    }else{
+      const lucky=h.talent===8||h.talent===9;
+      const cap=lucky?110:105;
+      if(h.blood<cap){
+        const r=Math.random();
+        h.blood=Math.min(cap,h.blood+0.4+Math.pow(r,2)*(cap-h.blood));
+      }
+    }
+    h.blood=Math.round(h.blood*10)/10;
+    const boost=1+Math.floor(Math.random()*2);
+    h.spd+=boost;h.sta+=boost;h.pow+=boost;
+    msgs.push(`🔥 ${h.name} 血脉突破！${fmtBlood(old)} → ${fmtBlood(h.blood)}`);
+    unlockDex(h,true);
+    if(h.blood>=100)unlockDex(h,silent);
+  }
+  return msgs;
+}
+
+/* ---------- 比赛 ---------- */
+function raceScore(h,r){
+  let stat=statFor(h,r.type);
+  let mult=1, tmsg='';
+  const t=h.talent;
+  if(t===1){mult*=1.05;tmsg='耐操';}
+  if(t===4&&r.type==='spd'){mult*=1.12;tmsg='爆发';}
+  if(t===5&&r.type==='sta'){mult*=1.12;tmsg='长距离';}
+  if(t===6&&r.type==='pow'){mult*=1.12;tmsg='坡道王';}
+  if(t===7&&(r.n.includes('泥')||r.type==='mix')){mult*=1.14;tmsg='泥地王';}
+  if(t===9){mult*=1.10;tmsg='天选';}
+  let lo=0.85,hi=1.15;
+  if(t===3){lo=0.95;hi=1.05;tmsg='稳健';}
+  if(t===1){lo=0.90;hi=1.10;}
+  const score=stat*mult*(lo+Math.random()*(hi-lo));
+  return {score,tmsg};
+}
+function canEnter(h,idx){
+  const r=RACES[idx];
+  if(idx>=2&&!h.adult)return {ok:false,why:'需成年'};
+  if(statFor(h,r.type)<r.need)return {ok:false,why:`${typeName(r.type)}需${r.need}`};
+  return {ok:true};
+}
+function runRaceOnce(h,idx){
+  const r=RACES[idx];
+  const {score,tmsg}=raceScore(h,r);
+  const ai=[];
+  for(let k=0;k<5;k++)ai.push(r.ai[0]+Math.random()*(r.ai[1]-r.ai[0]));
+  const all=[score,...ai].sort((a,b)=>b-a);
+  const rank=all.indexOf(score)+1;
+  const expMul=[1,0.82,0.68,0.54,0.42,0.32][rank-1]||0.3;
+  let expGain=Math.round(r.exp*expMul);
+  if(h.talent===0)expGain=Math.round(expGain*1.25);
+  const beforeAdopt=h.adult;
+  h.exp=Math.min(ADULT_EXP,h.exp+expGain);
+  if(h.exp>=ADULT_EXP)h.adult=true;
+  const coinMul=[1,0.65,0.45,0.28,0.18,0.1][rank-1]||0.1;
+  const coinGain=Math.max(1,Math.round((6+idx*4)*coinMul));
+  S.coins+=coinGain;
+  let progGain=0;
+  if(idx>=5){
+    progGain=r.prog[rank-1]||0;
+    if(h.talent===8)progGain=Math.round(progGain*1.2);
+    if(h.talent===9)progGain=Math.round(progGain*1.3);
+  }
+  const breakMsgs=addProgress(h,progGain,true);
+  const newDex=unlockDex(h,true);
+  return {rank,expGain,coinGain,progGain,tmsg,beforeAdopt,breakMsgs,newDex,h};
+}
+function pushLog(text,cls){
+  S.raceLog.push({text,cls:cls||''});
+  if(S.raceLog.length>60)S.raceLog.shift();
+}
+function bestRaceFor(h){
+  for(let i=7;i>=0;i--){
+    if(canEnter(h,i).ok)return i;
+  }
+  return -1;
+}
+async function autoRunToAdult(){
+  if(autoRunning)return;
+  const h=activeHorse();
+  if(!h)return toast('没有可出赛的马');
+  if(h.adult&&h.exp>=ADULT_EXP){
+    return toast('已成年满经验，可去配种/出售；想刷血脉请单跑 6-8 级');
+  }
+  autoRunning=true;
+  S.raceLog=[];
+  pushLog(`⚡ 自动出赛开始：${h.name}`,'win');
+  let steps=0;
+  while(autoRunning&&steps<100){
+    if(h.adult&&h.exp>=ADULT_EXP)break;
+    const idx=bestRaceFor(h);
+    if(idx<0){pushLog('没有符合条件的比赛','bad');break;}
+    const res=runRaceOnce(h,idx);
+    const r=RACES[idx];
+    const rankTxt=res.rank===1?'第1名 🏆':`第${res.rank}名`;
+    const extra=[`+${res.expGain}经验`];
+    if(res.coinGain)extra.push(`+${res.coinGain}金`);
+    if(res.progGain)extra.push(`+${res.progGain}血脉进度`);
+    if(res.tmsg)extra.push(`[${res.tmsg}]`);
+    pushLog(`${r.n} ${rankTxt} ${extra.join(' ')}`,res.rank===1?'win':'');
+    res.breakMsgs.forEach(m=>pushLog(m,'big'));
+    if(res.newDex)pushLog(`📖 新图鉴解锁！`,'break');
+    if(!res.beforeAdopt&&h.adult)pushLog(`🎉 ${h.name} 成年了！`,'big');
+    steps++;
+    if(view==='race')renderRaceLive();
+    if(steps%4===0)save();
+    await new Promise(r=>setTimeout(r,68));
+  }
+  save();
+  autoRunning=false;
+  if(view==='race')render();
+  else render();
+}
+
+/* ---------- 配种 ---------- */
+function breedChild(a,b){
+  const avg=(a.blood+b.blood)/2;
+  let blood=avg+(Math.random()-0.45)*7;
+  if(a.blood>=70&&b.blood>=70)blood+=2;
+  const baseT=bloodTier(avg);
+  const lucky=a.talent===8||b.talent===8;
+  const chosen=a.talent===9||b.talent===9;
+  let mutRate=baseT<=2?0.15:baseT<=4?0.09:0.05;
+  if(lucky)mutRate*=1.6;
+  if(chosen)mutRate*=1.3;
+  const mut=Math.random()<mutRate;
+  if(mut){
+    if(blood<88){
+      blood=Math.min(100,blood+10+Math.random()*20);
+    }else{
+      const cap=(avg>=85&&(lucky||chosen))?110:105;
+      blood=Math.min(cap,Math.max(blood,100+Math.pow(Math.random(),2)*(cap-100)));
+    }
+  }
+  blood=Math.min(110,Math.max(0,Math.round(blood*10)/10));
+
+  // 15 色全部可通过继承/混合/突变出现
+  let color;
+  if(a.color===b.color){
+    color=Math.random()<0.72?a.color:Math.floor(Math.random()*15);
+  }else{
+    const r=Math.random();
+    color=r<0.42?a.color:r<0.84?b.color:Math.floor(Math.random()*15);
+  }
+  let body;
+  const br=Math.random();
+  if(br<0.45)body=a.body;
+  else if(br<0.9)body=b.body;
+  else body=Math.max(0,Math.min(4,a.body+(Math.random()<0.5?-1:1)));
+
+  let talent=-1;
+  const inh=p=>{
+    if(p.talent<0)return -1;
+    const rate=[0.45,0.30,0.20,0.08,0.02][TALENTS[p.talent].r];
+    return Math.random()<rate?p.talent:-1;
+  };
+  const t1=inh(a),t2=inh(b);
+  if(t1>=0&&t2>=0)talent=Math.random()<0.5?t1:t2;
+  else talent=t1>=0?t1:t2;
+  if(mut&&talent<0&&Math.random()<0.35){
+    const r=Math.random();
+    if(r<0.45)talent=Math.floor(Math.random()*2);
+    else if(r<0.72)talent=2+Math.floor(Math.random()*2);
+    else if(r<0.9)talent=4+Math.floor(Math.random()*3);
+    else if(r<0.985)talent=7+Math.floor(Math.random()*2);
+    else talent=9;
+  }
+  return makeHorse({color,body,blood,talent});
+}
+
+/* ---------- 市场操作 ---------- */
+function attractInvest(h){
+  if(h.investOffer){toast('已有投资人报价，可直接出售');return;}
+  const val=horseValue(h);
+  let mult=1.08+Math.random()*0.5;
+  if(!h.adult)mult+=0.12+Math.random()*0.28;
+  if(h.blood>=60)mult+=0.12;
+  if(h.talent>=0&&TALENTS[h.talent].r>=3)mult+=0.28;
+  h.investOffer=Math.round(val*mult);
+  save();render();
+  toast(`📣 投资人出价 ${h.investOffer} 金币！`);
+}
+function sellHorse(h,byInvestor){
+  if(S.horses.length<=1){toast('至少保留一匹马');return;}
+  const price=byInvestor&&h.investOffer?h.investOffer:horseValue(h);
+  S.coins+=price;
+  S.horses=S.horses.filter(x=>x.id!==h.id);
+  if(S.activeHorseId===h.id)S.activeHorseId=S.horses[0]?.id||null;
+  save();render();
+  toast(`💰 卖出 ${h.name}，获得 ${price} 金币`);
+}
+function buyMarketHorse(id){
+  const idx=S.market.findIndex(x=>x.id===id);
+  if(idx<0)return;
+  const h=S.market[idx];
+  if(S.coins<h.price){toast('金币不足');return;}
+  S.coins-=h.price;
+  delete h.price;
+  S.horses.push(h);
+  S.market.splice(idx,1);
+  unlockDex(h);
+  if(!S.activeHorseId)S.activeHorseId=h.id;
+  save();render();
+  toast(`🐴 购入 ${h.name}！`);
+}
+function refreshMarket(){
+  if(S.coins<100){toast('刷新需要 100 金币');return;}
+  S.coins-=100;S.market=genMarket();save();render();
+  toast('市场已刷新');
+}
+
+/* ---------- 通用选择/详情弹窗 ---------- */
+function activeHorse(){
+  return S.horses.find(h=>h.id===S.activeHorseId)||S.horses[0]||null;
+}
+function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.remove());modalOpen=false;}
+function openHorseDetail(h){
+  modalOpen=true;
+  const bt=bloodTier(h.blood);
+  const need=100+h.breakCount*30;
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="modal-box">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <div class="orb" style="background:${COLORS[h.color][1]};width:44px;height:44px"></div>
+      <div><div style="font-size:16px;font-weight:700">${esc(h.name)}</div>
+      <div style="font-size:12px;color:#8a97aa">${COLORS[h.color][0]}·${BODIES[h.body]}·${TIERS[bt]} · ${fmtBlood(h.blood)}</div></div>
+    </div>
+    <div class="row"><span>速度</span><b>${h.spd}</b></div>
+    <div class="row"><span>耐力</span><b>${h.sta}</b></div>
+    <div class="row"><span>力量</span><b>${h.pow}</b></div>
+    <div class="row"><span>天赋</span><b>${h.talent>=0?TALENTS[h.talent].n+' · '+TALENTS[h.talent].d:'无'}</b></div>
+    <div class="row"><span>状态</span><b>${h.adult?'成年':'幼驹'} · 经验 ${Math.floor(h.exp)}/${ADULT_EXP}</b></div>
+    <div class="row"><span>突破进度</span><b>${Math.floor(h.bloodProg)}/${need}（已突破${h.breakCount}次）</b></div>
+    <div class="row"><span>市场估值</span><b>${horseValue(h)} 金${h.investOffer?` · 投资报价 ${h.investOffer}`:''}</b></div>
+    <div style="margin-top:10px">
+      <button class="btn mini sec" id="setAct">设为主赛马</button>
+      <button class="btn mini gold" id="invest">📣 吸引投资</button>
+      <button class="btn mini sec" id="rename">改名</button>
+      <button class="btn mini sec" id="sell" style="background:#5c2828;color:#ffb4b4">${h.investOffer?'卖给投资人 '+h.investOffer:'出售 '+horseValue(h)}</button>
+    </div>
+    <button class="btn sec" id="close" style="margin-top:10px">关闭</button>
+  </div>`;
+  document.body.appendChild(m);
+  m.querySelector('#close').onclick=()=>{m.remove();modalOpen=false;};
+  m.onclick=e=>{if(e.target===m){m.remove();modalOpen=false;}};
+  m.querySelector('#setAct').onclick=()=>{S.activeHorseId=h.id;save();m.remove();modalOpen=false;render();toast('已设为主赛马');};
+  m.querySelector('#invest').onclick=()=>{m.remove();modalOpen=false;attractInvest(h);};
+  m.querySelector('#rename').onclick=()=>{
+    const n=prompt('输入新名字',h.name);
+    if(n&&n.trim()){h.name=n.trim().slice(0,10);save();m.remove();modalOpen=false;render();}
+  };
+  m.querySelector('#sell').onclick=()=>{
+    const price=h.investOffer?h.investOffer:horseValue(h);
+    if(!confirm(`确认出售 ${h.name}，获得 ${price} 金币？`))return;
+    m.remove();modalOpen=false;sellHorse(h,!!h.investOffer);
+  };
+}
+function openPickActive(){
+  modalOpen=true;
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="modal-box"><div style="font-weight:700;margin-bottom:10px">选择出赛马</div><div id="pl"></div><button class="btn sec" id="close">取消</button></div>`;
+  document.body.appendChild(m);
+  const pl=m.querySelector('#pl');
+  S.horses.forEach(h=>{
+    const d=document.createElement('div');d.className='horse';
+    const tag=h.adult?(h.exp>=ADULT_EXP?'<span class="tag ready">可配种</span>':'<span class="tag cool">恢复中</span>'):'<span class="tag young">幼驹</span>';
+    d.innerHTML=`<div class="orb" style="background:${COLORS[h.color][1]}"></div>
+      <div class="hinfo"><div class="hname">${esc(h.name)} ${tag}</div>
+      <div class="hsub">${COLORS[h.color][0]}·${BODIES[h.body]}·${TIERS[bloodTier(h.blood)]} ${fmtBlood(h.blood)}</div>
+      <div class="hsub">速${h.spd} 耐${h.sta} 力${h.pow}</div></div>`;
+    d.onclick=()=>{S.activeHorseId=h.id;save();m.remove();modalOpen=false;render();};
+    pl.appendChild(d);
+  });
+  m.querySelector('#close').onclick=()=>{m.remove();modalOpen=false;};
+  m.onclick=e=>{if(e.target===m){m.remove();modalOpen=false;}};
+}
+
+/* ---------- 渲染入口 ---------- */
+function render(){
+  settleTraining();
+  document.getElementById('tCoin').textContent=S.coins;
+  document.getElementById('tHorse').textContent=S.horses.length;
+  document.getElementById('tDex').textContent=Object.keys(S.dex).length;
+  const v=document.getElementById('view');
+  if(view==='stable')rStable(v);
+  else if(view==='race')rRace(v);
+  else if(view==='breed')rBreed(v);
+  else if(view==='market')rMarket(v);
+  else rDex(v);
+}
+
+/* ---------- 马厩 ---------- */
+function statusTag(h){
+  if(!h.adult)return '<span class="tag young">幼驹</span>';
+  if(h.exp>=ADULT_EXP)return '<span class="tag ready">可配种</span>';
+  return '<span class="tag cool">恢复中</span>';
+}
+function rStable(el){
+  el.innerHTML='';
+  if(!S.horses.length){el.innerHTML='<div style="text-align:center;padding:40px;color:#889">马厩空了</div>';return;}
+  S.horses.forEach(h=>{
+    const bt=bloodTier(h.blood);
+    const need=100+h.breakCount*30;
+    const showProg=h.bloodProg>0||h.breakCount>0||h.blood>=60;
+    const tn=h.talent>=0?`<span class="tag" style="background:${RC[TALENTS[h.talent].r]}22;color:${RC[TALENTS[h.talent].r]}">${TALENTS[h.talent].n}</span>`:'';
+    const d=document.createElement('div');d.className='horse';
+    d.innerHTML=`<div class="orb" style="background:${COLORS[h.color][1]}"></div>
+      <div class="hinfo">
+        <div class="hname">${esc(h.name)} ${tn} ${statusTag(h)}</div>
+        <div class="hsub">${COLORS[h.color][0]}·${BODIES[h.body]}·${TIERS[bt]} ${fmtBlood(h.blood)}</div>
+        <div class="bar"><i style="width:${Math.min(100,h.exp/ADULT_EXP*100)}%;background:${h.adult?'#4ade80':'#f6ad55'}"></i></div>
+        <div class="hsub">经验 ${Math.floor(h.exp)}/${ADULT_EXP} · 速${h.spd} 耐${h.sta} 力${h.pow}</div>
+        ${showProg?`<div class="bar blood"><i style="width:${Math.min(100,h.bloodProg/need*100)}%"></i></div>
+        <div class="hsub">突破 ${Math.floor(h.bloodProg)}/${need}${h.investOffer?` · 投资报价 ${h.investOffer}`:''}</div>`:''}
+      </div>`;
+    d.onclick=()=>openHorseDetail(h);
+    el.appendChild(d);
+  });
+  const tip=document.createElement('div');
+  tip.style.cssText='font-size:11px;color:#6f7b8d;text-align:center;margin-top:10px';
+  tip.textContent='点击马匹查看详情、改名、吸引投资或出售';
+  el.appendChild(tip);
+}
+
+/* ---------- 比赛 ---------- */
+function renderRaceLive(){
+  // 轻量更新顶部当前马和日志
+  const topEl=document.getElementById('raceCurrent');
+  if(topEl){
+    const h=activeHorse();
+    if(h){
+      const need=100+h.breakCount*30;
+      topEl.innerHTML=`<div style="display:flex;align-items:center;gap:10px">
+        <div class="orb" style="background:${COLORS[h.color][1]}"></div>
+        <div style="flex:1;min-width:0">
+          <div class="hname">${esc(h.name)} ${statusTag(h)}</div>
+          <div class="hsub">${COLORS[h.color][0]}·${BODIES[h.body]}·${tierText(h.blood)} ${fmtBlood(h.blood)} · 速${h.spd} 耐${h.sta} 力${h.pow}</div>
+          <div class="bar"><i style="width:${h.exp/ADULT_EXP*100}%;background:${h.adult?'#4ade80':'#f6ad55'}"></i></div>
+          <div class="hsub">经验 ${Math.floor(h.exp)}/${ADULT_EXP} · 突破 ${Math.floor(h.bloodProg)}/${need}</div>
+        </div>
+        <button class="btn mini sec" id="switchHorse">换马</button>
+      </div>`;
+      const b=topEl.querySelector('#switchHorse');
+      if(b)b.onclick=openPickActive;
+    }
+  }
+  const lb=document.getElementById('raceLog');
+  if(lb){
+    lb.innerHTML=S.raceLog.map(x=>`<div class="${x.cls}">${esc(x.text)}</div>`).join('')||'<div>还没有比赛记录</div>';
+    lb.scrollTop=lb.scrollHeight;
+  }
+}
+function rRace(el){
+  const h=activeHorse();
+  el.innerHTML='';
+  const cur=document.createElement('div');cur.className='card';cur.id='raceCurrent';
+  el.appendChild(cur);
+  if(!h){cur.innerHTML='<div style="color:#889">没有马</div>';return;}
+  renderRaceLive();
+
+  const autoBtn=document.createElement('button');
+  autoBtn.className='btn gold';
+  autoBtn.textContent=(h.adult&&h.exp>=ADULT_EXP)?'⚡ 自动恢复经验（已完成/去配种）':'⚡ 自动跑到成年';
+  autoBtn.disabled=h.adult&&h.exp>=ADULT_EXP;
+  autoBtn.onclick=autoRunToAdult;
+  el.appendChild(autoBtn);
+
+  const tip=document.createElement('div');
+  tip.style.cssText='font-size:11px;color:#6f7b8d;margin:8px 0 4px';
+  tip.textContent='6–8 级给血脉突破进度，8 级最多；点赛事可单跑刷突破';
+  el.appendChild(tip);
+
+  RACES.forEach((r,i)=>{
+    const c=canEnter(h,i);
+    const d=document.createElement('div');d.className='race-item'+(c.ok?'':' dis');
+    const progTxt=i>=5?` · 突破+${r.prog[0]}~${r.prog[5]}`:'';
+    d.innerHTML=`<div class="race-main">
+      <b>${r.n}</b>
+      <span>${typeName(r.type)}门槛${r.need} · 经验${r.exp}${progTxt}${c.ok?'':` · ${c.why}`}</span>
+    </div>
+    <button class="race-go" ${c.ok?'':'disabled'}>跑一次</button>`;
+    d.querySelector('.race-go').onclick=()=>{
+      if(autoRunning)return toast('自动出赛中');
+      const res=runRaceOnce(h,i);
+      const rankTxt=res.rank===1?'第1名 🏆':`第${res.rank}名`;
+      const parts=[`+${res.expGain}经验`,`+${res.coinGain}金`];
+      if(res.progGain)parts.push(`+${res.progGain}血脉进度`);
+      if(res.tmsg)parts.push(`[${res.tmsg}]`);
+      pushLog(`${r.n} ${rankTxt} ${parts.join(' ')}`,res.rank===1?'win':'');
+      res.breakMsgs.forEach(m=>{pushLog(m,'big');toast(m);});
+      if(res.newDex)pushLog('📖 新图鉴解锁！','break');
+      if(!res.beforeAdopt&&h.adult){pushLog(`🎉 ${h.name} 成年了！`,'big');toast(`🎉 ${h.name} 成年了！`);}
+      save();render();
+    };
+    el.appendChild(d);
+  });
+
+  const lb=document.createElement('div');lb.className='logbox';lb.id='raceLog';
+  el.appendChild(lb);
+  renderRaceLive();
+}
+
+/* ---------- 配种 ---------- */
+function rBreed(el){
+  el.innerHTML='';
+  const ready=S.horses.filter(h=>h.adult&&h.exp>=ADULT_EXP);
+  const tip=document.createElement('div');
+  tip.style.cssText='font-size:12px;color:#8a97aa;margin-bottom:8px';
+  tip.innerHTML=`需两匹<b style="color:#6ff0a0">成年且经验满 ${ADULT_EXP}</b>的马，配种各扣 ${BREED_COST} 经验。<br>当前可选：${ready.length} 匹`;
+  el.appendChild(tip);
+
+  if(ready.length<2){
+    const empty=document.createElement('div');
+    empty.style.cssText='text-align:center;padding:30px 10px;color:#889';
+    empty.textContent=`还差 ${2-ready.length} 匹满经验成年马，先去比赛或等离线训练`;
+    el.appendChild(empty);
+    return;
+  }
+
+  raceSel=raceSel.filter(x=>ready.some(h=>h.id===x.id));
+  const auto=document.createElement('button');
+  auto.className='btn sec';auto.textContent='✨ 一键选最优双亲';
+  auto.onclick=()=>{
+    const sorted=[...ready].sort((a,b)=>(b.blood*10+b.spd+b.sta+b.pow)-(a.blood*10+a.spd+a.sta+a.pow));
+    raceSel=sorted.slice(0,2);render();
+  };
+  el.appendChild(auto);
+
+  ready.forEach(h=>{
+    const on=raceSel.some(x=>x.id===h.id);
+    const d=document.createElement('div');d.className='horse';
+    d.style.borderColor=on?'#4ade80':'#252d3b';
+    d.innerHTML=`<div class="orb" style="background:${COLORS[h.color][1]}"></div>
+      <div class="hinfo">
+        <div class="hname">${esc(h.name)} ${h.talent>=0?`<span class="tag" style="background:${RC[TALENTS[h.talent].r]}22;color:${RC[TALENTS[h.talent].r]}">${TALENTS[h.talent].n}</span>`:''}</div>
+        <div class="hsub">${COLORS[h.color][0]}·${BODIES[h.body]}·${TIERS[bloodTier(h.blood)]} ${fmtBlood(h.blood)} · 速${h.spd} 耐${h.sta} 力${h.pow}</div>
+      </div>
+      <div style="font-size:16px">${on?'✅':'⬜'}</div>`;
+    d.onclick=()=>{
+      if(on)raceSel=raceSel.filter(x=>x.id!==h.id);
+      else{
+        if(raceSel.length>=2)return toast('只能选两匹');
+        raceSel.push(h);
+      }
+      render();
+    };
+    el.appendChild(d);
+  });
+
+  const btn=document.createElement('button');
+  btn.className='btn';
+  btn.textContent=raceSel.length===2?'🧬 配种':'请选择两匹马';
+  btn.disabled=raceSel.length!==2;
+  btn.onclick=()=>{
+    const [a,b]=raceSel;
+    a.exp-=BREED_COST;b.exp-=BREED_COST;
+    const child=breedChild(a,b);
+    S.horses.push(child);
+    unlockDex(child);
+    save();
+    raceSel=[];
+    modalOpen=true;
+    const m=document.createElement('div');m.className='modal';
+    m.innerHTML=`<div class="modal-box" style="text-align:center">
+      <div style="font-size:14px;color:#8a97aa;margin-bottom:8px">🐴 新马诞生</div>
+      <div class="orb" style="background:${COLORS[child.color][1]};width:54px;height:54px;margin:0 auto 8px"></div>
+      <div style="font-size:17px;font-weight:700">${esc(child.name)}</div>
+      <div style="color:#8a97aa;font-size:12px;margin:4px 0 8px">${COLORS[child.color][0]}·${BODIES[child.body]}·${TIERS[bloodTier(child.blood)]} · 血脉 ${fmtBlood(child.blood)}</div>
+      <div style="font-size:12px;color:#6f6">速${child.spd} 耐${child.sta} 力${child.pow}${child.talent>=0?` · ${TALENTS[child.talent].n}`:''}</div>
+      <button class="btn" id="ok" style="margin-top:12px">继续</button>
+    </div>`;
+    document.body.appendChild(m);
+    m.querySelector('#ok').onclick=()=>{m.remove();modalOpen=false;render();};
+  };
+  el.appendChild(btn);
+}
+
+/* ---------- 市场 ---------- */
+function rMarket(el){
+  el.innerHTML='';
+  const head=document.createElement('div');head.className='card';
+  head.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center">
+    <span style="color:#8a97aa;font-size:12px">单机模拟市场 · 投资人买马</span>
+    <b style="color:#ffd166;font-size:16px">💰 ${S.coins}</b>
+  </div>`;
+  el.appendChild(head);
+
+  const t1=document.createElement('div');t1.className='section-title';t1.textContent='📈 出售 / 吸引投资（你的马）';
+  el.appendChild(t1);
+  S.horses.forEach(h=>{
+    const val=horseValue(h);
+    const offer=h.investOffer||0;
+    const d=document.createElement('div');d.className='market-row';
+    d.innerHTML=`<div class="orb" style="background:${COLORS[h.color][1]};width:32px;height:32px"></div>
+      <div class="market-info">
+        <div style="font-size:13px;font-weight:600">${esc(h.name)} ${statusTag(h)}</div>
+        <div class="stat-line">${COLORS[h.color][0]}·${BODIES[h.body]}·${tierText(h.blood)} ${fmtBlood(h.blood)}${h.talent>=0?' · '+TALENTS[h.talent].n:''}</div>
+        <div class="stat-line">基础价 <span class="price">${val}</span>${offer?` · 投资报价 <span class="price">${offer}</span>`:''}</div>
+      </div>
+      <div style="text-align:right">
+        ${offer?'':`<button class="btn mini gold" data-inv="${h.id}">📣投资</button><br>`}
+        <button class="btn mini sec" data-sell="${h.id}" style="background:${offer?'#3f5e2a':'#3a2828'};color:${offer?'#a7f3a0':'#ffb4b4'};margin-top:4px">💰卖${offer?' '+offer:''}</button>
+      </div>`;
+    d.querySelector('[data-inv]')?.addEventListener('click',e=>{e.stopPropagation();attractInvest(h);});
+    d.querySelector('[data-sell]').addEventListener('click',e=>{
+      e.stopPropagation();
+      const price=offer||val;
+      if(!confirm(`确认出售 ${h.name}，获得 ${price} 金币？`))return;
+      sellHorse(h,!!offer);
+    });
+    el.appendChild(d);
+  });
+
+  const t2=document.createElement('div');t2.className='section-title';
+  t2.innerHTML=`🛒 高级马市场 <button class="btn mini sec" id="refreshM" style="float:right;margin-top:-4px">刷新 100金</button>`;
+  el.appendChild(t2);
+  S.market.forEach(h=>{
+    const d=document.createElement('div');d.className='market-row';
+    d.innerHTML=`<div class="orb" style="background:${COLORS[h.color][1]};width:34px;height:34px"></div>
+      <div class="market-info">
+        <div style="font-size:13px;font-weight:700">${esc(h.name)} ${h.talent>=0?`<span class="tag" style="background:${RC[TALENTS[h.talent].r]}22;color:${RC[TALENTS[h.talent].r]}">${TALENTS[h.talent].n}</span>`:''}</div>
+        <div class="stat-line">${COLORS[h.color][0]}·${BODIES[h.body]}·${tierText(h.blood)} ${fmtBlood(h.blood)}</div>
+        <div class="stat-line">速${h.spd} 耐${h.sta} 力${h.pow}</div>
+        <div class="stat-line price">${h.price} 金币</div>
+      </div>
+      <button class="btn mini ${S.coins>=h.price?'':'sec'}" data-buy="${h.id}">购买</button>`;
+    d.querySelector('[data-buy]').onclick=()=>buyMarketHorse(h.id);
+    el.appendChild(d);
+  });
+  el.querySelector('#refreshM').onclick=e=>{e.stopPropagation();refreshMarket();};
+}
+
+/* ---------- 图鉴 ---------- */
+function rDex(el){
+  el.innerHTML='';
+  const total=Object.keys(S.dex).length;
+  const info=document.createElement('div');
+  info.style.cssText='font-size:13px;color:#8a97aa;margin-bottom:6px';
+  info.textContent=`已解锁 ${total} / ${DEX_TOTAL}`;
+  el.appendChild(info);
+
+  const chips=document.createElement('div');chips.className='chips';
+  [['all','全部'],['unlocked','已解锁'],['locked','未解锁']].forEach(([k,t])=>{
+    const b=document.createElement('button');b.className='chip'+(dexFilter===k?' on':'');
+    b.textContent=t;b.onclick=()=>{dexFilter=k;dexPage=0;render();};chips.appendChild(b);
+  });
+  el.appendChild(chips);
+
+  const tchips=document.createElement('div');tchips.className='chips';
+  const allT=document.createElement('button');allT.className='chip'+(dexTier===-1?' on':'');allT.textContent='全血脉';
+  allT.onclick=()=>{dexTier=-1;dexPage=0;render();};tchips.appendChild(allT);
+  TIERS.forEach((t,i)=>{
+    const b=document.createElement('button');b.className='chip'+(dexTier===i?' on':'');
+    b.textContent=t;b.onclick=()=>{dexTier=i;dexPage=0;render();};tchips.appendChild(b);
+  });
+  el.appendChild(tchips);
+
+  const allItems=[];
+  for(let i=0;i<DEX_TOTAL;i++){
+    const color=Math.floor(i/35), rem=i%35, body=Math.floor(rem/7), tier=rem%7;
+    const uid=`${color}-${body}-${tier}`, un=S.dex[uid];
+    if(dexFilter==='unlocked'&&!un)continue;
+    if(dexFilter==='locked'&&un)continue;
+    if(dexTier>=0&&tier!==dexTier)continue;
+    allItems.push({color,body,tier,uid,un});
+  }
+  if(dexFilter==='all')allItems.sort((a,b)=>(b.un?1:0)-(a.un?1:0));
+
+  const pages=Math.max(1,Math.ceil(allItems.length/DEX_PER));
+  if(dexPage>=pages)dexPage=pages-1;
+  const start=dexPage*DEX_PER;
+  const pageItems=allItems.slice(start,start+DEX_PER);
+
+  if(!pageItems.length){
+    const e=document.createElement('div');e.style.cssText='text-align:center;padding:30px;color:#667';e.textContent='没有符合条件的图鉴';
+    el.appendChild(e);
+  }else{
+    pageItems.forEach(it=>{
+      const d=document.createElement('div');d.className='dexitem'+(it.un?'':' locked');
+      d.innerHTML=`<div class="orb" style="background:${it.un?COLORS[it.color][1]:'#2a3240'};width:24px;height:24px"></div>
+        <div style="flex:1">${COLORS[it.color][0]}·${BODIES[it.body]}·${TIERS[it.tier]}</div>
+        <div style="color:${it.un?'#6ff0a0':'#556'};text-align:right">${it.un?esc(it.un.name)+' ✓':'?'}</div>`;
+      if(it.un)d.onclick=()=>toast(`首次培育：${it.un.name} · 血脉 ${fmtBlood(it.un.blood)}`);
+      el.appendChild(d);
+    });
+  }
+  const p=document.createElement('div');p.className='pager';
+  p.innerHTML=`<button id="pv" ${dexPage===0?'disabled':''}>‹</button><span>${dexPage+1}/${pages}</span><button id="nx" ${dexPage===pages-1?'disabled':''}>›</button>`;
+  el.appendChild(p);
+  p.querySelector('#pv').onclick=()=>{dexPage--;render();};
+  p.querySelector('#nx').onclick=()=>{dexPage++;render();};
+}
+
+/* ---------- 启动 ---------- */
+load();
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.onclick=()=>{
+    if(autoRunning){autoRunning=false;}
+    view=b.dataset.v;
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    if(view==='dex')dexPage=0;
+    if(view==='breed')raceSel=[];
+    render();
+  };
+});
+render();
+setInterval(()=>{if(!modalOpen&&!autoRunning)render();},15000);
+</script>
+</body>
+</html>
